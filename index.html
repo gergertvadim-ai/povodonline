@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Повод — онлайн-приглашения с RSVP в Telegram</title>
+  <meta name="description" content="Соберите журнальное онлайн-приглашение за 3 минуты: 9 поводов, 7 бумажных палитр, 4 макета карточки, программа вечера, карта, календарь и ответы гостей в Telegram.">
+  <link rel="canonical" href="https://povodonline.ru/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="theme-color" content="#f6f1ea">
+
+  <!-- Open Graph для красивых ссылок в Telegram и соцсетях -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="Повод">
+  <meta property="og:title" content="Вас пригласили! Откройте онлайн-приглашение">
+  <meta property="og:description" content="Посмотрите дату, программу вечера, карту и подтвердите участие прямо в Telegram. Создано в сервисе Повод.">
+  <meta property="og:url" content="https://povodonline.ru/">
+  <meta property="og:image" content="https://povodonline.ru/og-invite.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Онлайн-приглашение в сервисе Повод">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Вас пригласили! Откройте онлайн-приглашение">
+  <meta name="twitter:description" content="Дата, программа вечера, карта и ответ в Telegram за один клик.">
+  <meta name="twitter:image" content="https://povodonline.ru/og-invite.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Повод",
+    "url": "https://povodonline.ru/",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "All",
+    "inLanguage": "ru",
+    "description": "Конструктор журнальных онлайн-приглашений на свадьбу, юбилей, день рождения и корпоратив с программой вечера, картой, календарём и ответами гостей в Telegram.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "RUB"
+    }
+  }
+  </script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="minimal">
+  <header class="site-header" id="builder-header">
+    <div class="container header-inner">
+      <a class="brand" href="./" aria-label="Повод — на главную">
+        <span class="brand-mark" aria-hidden="true">П</span>
+        <span class="brand-text">
+          <strong>Повод</strong>
+          <small>Журнальные онлайн-приглашения</small>
+        </span>
+      </a>
+      <button type="button" class="btn btn-premium-header btn-sm" id="btn-premium-top">
+        <span class="hide-xs">Премиум без подписи · </span>990 ₽
+      </button>
+    </div>
+  </header>
+
+  <!-- РЕЖИМ КОНСТРУКТОРА -->
+  <main id="builder-view" class="container main-content">
+    <section class="hero">
+      <span class="hero-eyebrow">9 поводов · 7 палитр · 4 макета</span>
+      <h1>Онлайн-приглашение, как с обложки журнала</h1>
+      <p class="hero-sub">
+        Выберите повод, бумажную палитру и формат карточки. Гости видят программу вечера,
+        добавляют событие в календарь, открывают карту и отвечают вам прямо в Telegram.
+      </p>
+    </section>
+
+    <div class="grid-2">
+      <!-- ЛЕВАЯ ПАНЕЛЬ: 3 ШАГА-ВКЛАДКИ -->
+      <section class="card builder-card">
+        <h2 class="builder-heading">Соберите приглашение за 3 шага</h2>
+        <div class="step-tabs" role="tablist" aria-label="Шаги конструктора">
+          <button type="button" class="step-tab is-active" role="tab" aria-selected="true" data-step="1">
+            <span class="step-num">1</span> Повод и текст
+          </button>
+          <button type="button" class="step-tab" role="tab" aria-selected="false" data-step="2">
+            <span class="step-num">2</span> Стиль
+          </button>
+          <button type="button" class="step-tab" role="tab" aria-selected="false" data-step="3">
+            <span class="step-num">3</span> Детали и TG
+          </button>
+        </div>
+
+        <!-- ШАГ 1: ПОВОД И ОСНОВНОЙ ТЕКСТ -->
+        <div class="step-panel is-active" id="step-1" role="tabpanel">
+          <div class="field">
+            <span class="label">Выберите повод — тексты подставятся сами</span>
+            <div class="occasion-grid" role="group" aria-label="Повод" id="occasion-grid"></div>
+            <p class="field-hint" id="occasion-hint">Нажмите на повод, чтобы сразу получить готовую заготовку текста.</p>
+          </div>
+
+          <div class="field">
+            <label for="in-title">Имена или заголовок</label>
+            <input id="in-title" type="text" maxlength="60" value="Анна и Максим">
+          </div>
+
+          <div class="field">
+            <label for="in-subtitle">Короткая фраза под заголовком</label>
+            <input id="in-subtitle" type="text" maxlength="100" value="Будем счастливы разделить этот день с вами">
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="in-date">Дата события</label>
+              <input id="in-date" type="date">
+            </div>
+            <div class="field">
+              <label for="in-time">Время начала</label>
+              <input id="in-time" type="time" value="16:00">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="in-place">Место и адрес</label>
+            <input id="in-place" type="text" maxlength="110" value="Усадьба «Парк», ул. Лесная, 12">
+          </div>
+
+          <div class="step-nav">
+            <span></span>
+            <button type="button" class="btn btn-primary" data-goto="2">Далее: стиль и тема →</button>
+          </div>
+        </div>
+
+        <!-- ШАГ 2: СТИЛЬ, ПАЛИТРА, МАКЕТ, ШРИФТ, ОРНАМЕНТ, ФОТО -->
+        <div class="step-panel" id="step-2" role="tabpanel">
+          <div class="field">
+            <div class="label-row">
+              <span class="label">Бумажная палитра (3 бесплатно · 4 Премиум)</span>
+              <span class="active-meta" id="active-theme-label">Айвори и бронза</span>
+            </div>
+            <div class="theme-grid" role="group" aria-label="Цветовая тема" id="theme-grid"></div>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <span class="label">Макет карточки (2 бесплатно · 2 Премиум)</span>
+            </div>
+            <div class="layout-grid" role="group" aria-label="Макет карточки" id="layout-grid">
+              <button type="button" class="layout-card is-active" data-layout-choice="editorial">
+                <span class="mini-card mini-editorial" aria-hidden="true"><i></i><b></b><s></s></span>
+                <span>Журнальная обложка</span>
+              </button>
+              <button type="button" class="layout-card" data-layout-choice="poster">
+                <span class="mini-card mini-poster" aria-hidden="true"><i></i><b></b><s></s></span>
+                <span>Минимал-постер</span>
+              </button>
+              <button type="button" class="layout-card is-premium-locked" data-layout-choice="arch" data-premium-layout="1">
+                <span class="prem-tag">Премиум</span>
+                <span class="mini-card mini-arch" aria-hidden="true"><i></i><b></b><s></s></span>
+                <span>Классическая арка</span>
+              </button>
+              <button type="button" class="layout-card is-premium-locked" data-layout-choice="framed" data-premium-layout="1">
+                <span class="prem-tag">Премиум</span>
+                <span class="mini-card mini-framed" aria-hidden="true"><i></i><b></b><s></s></span>
+                <span>Открытка с рамкой</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label">Характер шрифта</span>
+            <div class="segmented" role="group" aria-label="Шрифт">
+              <button type="button" class="seg-btn is-active" data-font-choice="classic">Классика</button>
+              <button type="button" class="seg-btn" data-font-choice="modern">Современный</button>
+              <button type="button" class="seg-btn" data-font-choice="italic">Курсив</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label">Декор сверху</span>
+            <div class="segmented segmented-wrap" role="group" aria-label="Декоративный акцент">
+              <button type="button" class="seg-btn is-active" data-ornament-choice="monogram">Монограмма</button>
+              <button type="button" class="seg-btn" data-ornament-choice="botanical">Веточка</button>
+              <button type="button" class="seg-btn" data-ornament-choice="diamond">Ромб</button>
+              <button type="button" class="seg-btn" data-ornament-choice="none">Без декора</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label">Фото-обложка (для превью)</span>
+            <div class="photo-controls">
+              <label class="btn btn-outline btn-sm" for="in-photo">Загрузить фото</label>
+              <input id="in-photo" type="file" accept="image/*" hidden>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-remove-photo" hidden>Убрать фото</button>
+            </div>
+            <p class="field-hint">
+              В бесплатной версии фото видно только вам в превью.
+              В <button type="button" class="link-btn" id="btn-photo-premium">Премиум</button> фото сохраняется по ссылке для всех гостей.
+            </p>
+          </div>
+
+          <div class="step-nav">
+            <button type="button" class="btn btn-ghost" data-goto="1">← Назад</button>
+            <button type="button" class="btn btn-primary" data-goto="3">Далее: программа и TG →</button>
+          </div>
+        </div>
+
+        <!-- ШАГ 3: ДЕТАЛИ, ПРОГРАММА ВЕЧЕРА, КАРТА И TELEGRAM -->
+        <div class="step-panel" id="step-3" role="tabpanel">
+          <div class="field">
+            <label for="in-dress">Дресс-код или пожелание</label>
+            <input id="in-dress" type="text" maxlength="110" value="Пастельные оттенки и удобная обувь">
+          </div>
+
+          <div class="field">
+            <label for="in-note">Текст приглашения</label>
+            <textarea id="in-note" rows="3" maxlength="320">Сбор гостей за 30 минут до церемонии. Подтвердите участие заранее — нам важно спланировать посадку и ужин.</textarea>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <span class="label">Программа вечера (тайминг)</span>
+              <button type="button" class="link-btn btn-inline" id="btn-add-program">+ Добавить пункт</button>
+            </div>
+            <div class="program-editor" id="program-editor"></div>
+            <p class="field-hint">Если оставить список пустым — блок программы скроется у гостей.</p>
+          </div>
+
+          <div class="field">
+            <label for="in-map">Ссылка на карту (необязательно)</label>
+            <input id="in-map" type="text" maxlength="220" placeholder="Яндекс Карты, 2ГИС или Google Maps">
+          </div>
+
+          <div class="field">
+            <label for="in-tg">Ваш ник в Telegram для ответов гостей</label>
+            <input id="in-tg" type="text" maxlength="40" placeholder="@username (от 5 символов)" value="@example_host">
+          </div>
+
+          <div class="step-nav">
+            <button type="button" class="btn btn-ghost" data-goto="2">← Назад</button>
+            <button type="button" class="btn btn-primary" id="btn-finish-copy">Скопировать ссылку</button>
+          </div>
+          <p class="copy-status copy-status-inline" id="copy-status-step3" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- ПРАВАЯ КОЛОНКА: STICKY ПРЕВЬЮ + ШЕРИНГ -->
+      <section class="preview-column" id="preview-column">
+        <div class="phone-frame" aria-label="Живое превью приглашения">
+          <div class="phone-notch" aria-hidden="true"></div>
+          <div class="invite-card" id="preview-invite"></div>
+        </div>
+
+        <div class="card share-card">
+          <h3>Ссылка для гостей</h3>
+          <p class="muted">Все настройки и программа вечера упакованы в ссылку — сервер не нужен.</p>
+          <div class="share-row">
+            <input id="share-url" type="text" readonly aria-label="Готовая ссылка">
+            <button type="button" class="btn btn-primary" id="btn-copy">Копировать</button>
+          </div>
+          <div class="share-actions">
+            <button type="button" class="btn btn-outline" id="btn-open-guest">Открыть как гость</button>
+          </div>
+          <p class="copy-status" id="copy-status" aria-live="polite"></p>
+
+          <div class="premium-box">
+            <div class="premium-copy">
+              <span class="premium-badge">Премиум · разовая оплата</span>
+              <strong>Без подписи сервиса + фото и все темы</strong>
+              <p>Уберём подпись «Создано в Повод», откроем 4 премиум-палитры и 2 макета и сохраним ваше фото по ссылке. Без подписок, чек НПД.</p>
+            </div>
+            <button type="button" class="btn btn-bronze" id="btn-premium-card">
+              Открыть · 990 ₽
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- МОБИЛЬНАЯ ПЛАВАЮЩАЯ КНОПКА ПРЕВЬЮ -->
+  <div class="mobile-preview-bar" id="mobile-preview-bar">
+    <button type="button" class="btn btn-primary btn-block" id="btn-mobile-preview">
+      Посмотреть карточку · <span id="mobile-theme-pill">Айвори и бронза</span>
+    </button>
+  </div>
+
+  <!-- РЕЖИМ ГОСТЯ (открывается по готовой ссылке) -->
+  <main id="guest-view" class="guest-wrapper" hidden>
+    <div class="invite-card invite-card-full" id="guest-invite"></div>
+    <div class="card guest-error-card" id="guest-error" hidden>
+      <h2>Не удалось открыть приглашение</h2>
+      <p>Ссылка повреждена или скопирована не полностью. Попросите организатора отправить её ещё раз.</p>
+      <a href="./" class="btn btn-primary">Создать своё приглашение</a>
+    </div>
+    <div class="guest-back" id="guest-back">
+      <a href="./?utm_source=guest_watermark&amp;utm_medium=invite_card&amp;utm_campaign=viral" class="link-btn">Создать своё приглашение</a>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="builder-footer">
+    <div class="container footer-inner">
+      <span>© 2027 Повод · Онлайн-приглашения без лишней суеты</span>
+      <div class="footer-links">
+        <button type="button" class="link-btn" data-legal="offer">Оферта</button>
+        <button type="button" class="link-btn" data-legal="privacy">Политика конфиденциальности</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- МОДАЛЬНОЕ ОКНО -->
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h3 id="modal-title">Премиум</h3>
+        <button type="button" class="modal-close" id="modal-close" aria-label="Закрыть">×</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" id="modal-ok">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ПОЛНОЭКРАННОГО ПРЕВЬЮ (НА МОБИЛЬНОМ) -->
+  <div class="modal-backdrop preview-sheet-backdrop" id="preview-modal" hidden>
+    <div class="preview-sheet" role="dialog" aria-modal="true" aria-label="Предпросмотр приглашения">
+      <div class="preview-sheet-head">
+        <strong>Так увидят гости</strong>
+        <button type="button" class="modal-close" id="preview-modal-close" aria-label="Закрыть">×</button>
+      </div>
+      <div class="preview-sheet-body">
+        <div class="invite-card" id="mobile-invite-card"></div>
+      </div>
+      <div class="preview-sheet-foot">
+        <button type="button" class="btn btn-outline" id="preview-modal-copy">Копировать ссылку</button>
+        <button type="button" class="btn btn-primary" id="preview-modal-done">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
