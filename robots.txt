@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Clean-param: occasion&utm_source&utm_medium&utm_campaign&utm_term&utm_content&yclid&ysclid /
 
 Sitemap: https://povodonline.ru/sitemap.xml

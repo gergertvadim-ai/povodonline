@@ -479,7 +479,11 @@
         <a class="inv-btn inv-btn-outline" href="${escapeHtml(noUrl)}" target="_blank" rel="noopener noreferrer">
           К сожалению, не смогу
         </a>
+        <button type="button" class="inv-util-btn inv-copy-rsvp" data-copy-rsvp="1">
+          Скопировать ответ (для MAX / ВК / SMS)
+        </button>
       </div>
+      <p class="inv-util-status" data-rsvp-status="1" aria-live="polite"></p>
 
       <div class="inv-watermark">
         Создано в <a href="${isGuestMode ? WATERMARK_URL : '#builder-view'}">Повод</a> — сделайте своё за 3 минуты
@@ -497,6 +501,20 @@
     const rsvpBtns = container.querySelectorAll('.inv-rsvp-group a');
     if (rsvpBtns[0]) rsvpBtns[0].addEventListener('click', () => trackGoal('rsvp_yes'));
     if (rsvpBtns[1]) rsvpBtns[1].addEventListener('click', () => trackGoal('rsvp_no'));
+    const copyRsvpBtn = container.querySelector('[data-copy-rsvp]');
+    const rsvpStatus = container.querySelector('[data-rsvp-status]');
+    if (copyRsvpBtn) {
+      copyRsvpBtn.addEventListener('click', async () => {
+        const replyText = `Здравствуйте! По приглашению «${clampStr(data.title || 'Событие', 60)}»: с удовольствием приду!`;
+        try {
+          await navigator.clipboard.writeText(replyText);
+          trackGoal('rsvp_copy');
+          if (rsvpStatus) rsvpStatus.textContent = 'Текст ответа скопирован — вставьте в MAX, ВК или SMS.';
+        } catch {
+          if (rsvpStatus) rsvpStatus.textContent = replyText;
+        }
+      });
+    }
   }
 
   function buildShareUrl() {
