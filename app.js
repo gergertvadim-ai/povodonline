@@ -132,6 +132,33 @@
   const VALID_LAYOUTS = ['editorial', 'arch', 'poster', 'framed'];
   const VALID_FONTS = ['classic', 'modern', 'italic'];
   const VALID_ORNAMENTS = ['monogram', 'botanical', 'diamond', 'none'];
+  const VALID_RSVP_CHANNELS = ['max', 'vk', 'tg'];
+  const RSVP_META = {
+    max: {
+      name: 'MAX',
+      label: 'Ссылка на ваш профиль или чат в MAX',
+      placeholder: 'https://max.ru/u/...',
+      hint: 'Работает в РФ без VPN. Если оставить пустым — гости скопируют текст ответа в один клик.',
+      yesLabel: 'Приду — ответить в MAX',
+      noLabel: 'К сожалению, не смогу'
+    },
+    vk: {
+      name: 'ВКонтакте',
+      label: 'Ссылка на личку или сообщество ВКонтакте',
+      placeholder: 'https://vk.com/... или https://vk.me/...',
+      hint: 'Работает в РФ без VPN. Если оставить пустым — гости скопируют текст ответа в один клик.',
+      yesLabel: 'Приду — ответить в ВК',
+      noLabel: 'К сожалению, не смогу'
+    },
+    tg: {
+      name: 'Telegram',
+      label: 'Ваш ник в Telegram (@username)',
+      placeholder: '@username (от 5 символов)',
+      hint: 'Используйте, если ваши гости открывают Telegram. Ответ предзаполнится автоматически.',
+      yesLabel: 'Приду — ответить в Telegram',
+      noLabel: 'К сожалению, не смогу'
+    }
+  };
   const MAX_HASH_LEN = 10240;
   const DRAFT_KEY = 'povod_draft_v1';
   // Впишите номер счётчика Яндекс Метрики после создания (например, 12345678).
@@ -184,7 +211,9 @@
     place: 'Усадьба «Парк», ул. Лесная, 12',
     mapUrl: '',
     dress: OCCASIONS.wedding.dress,
-    tg: '@example_host',
+    rsvpChannel: 'max',
+    rsvpLink: '',
+    tg: '',
     note: OCCASIONS.wedding.note,
     program: OCCASIONS.wedding.program.map((p) => ({ ...p }))
   };
@@ -332,7 +361,7 @@
       return `<div class="inv-ornament"><span class="inv-monogram">${escapeHtml(getMonogram(data.title))}</span></div>`;
     }
     if (data.ornament === 'diamond') {
-      return `<div class="inv-ornament"><span class="inv-diamond" aria-hidden="true">◆ ◆ ◆</span></div>`;
+      return `<div class="inv-ornament"><span class="inv-line-accent" aria-hidden="true"></span></div>`;
     }
     // botanical SVG
     return `
@@ -346,9 +375,31 @@
     `;
   }
 
+  function normalizeRsvpChannel(data) {
+    if (VALID_RSVP_CHANNELS.includes(data.rsvpChannel)) return data.rsvpChannel;
+    if (String(data.tg || '').trim()) return 'tg';
+    return 'max';
+  }
+
+  function safeExternalRsvpUrl(raw, allowedHosts) {
+    const trimmed = String(raw || '').trim();
+    if (!trimmed) return '';
+    const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    let parsed;
+    try {
+      parsed = new URL(candidate);
+    } catch {
+      return '';
+    }
+    if (parsed.protocol !== 'https:') return '';
+    const host = parsed.hostname.toLowerCase();
+    const ok = allowedHosts.some((h) => host === h || host.endsWith(`.${h}`));
+    return ok ? parsed.toString() : '';
+  }
+
   function buildTgLink(data, answerText) {
-    const handle = String(data.tg || '')
-      .trim()
+    const rawHandle = String(data.rsvpChannel === 'tg' ? (data.rsvpLink || data.tg) : (data.tg || '')).trim();
+    const handle = rawHandle
       .replace(/^@/, '')
       .replace(/^(?:https?:\/\/)?(?:www\.)?t\.me\//i, '')
       .split(/[/?#]/)[0];
@@ -357,6 +408,19 @@
       return `https://t.me/share/url?url=${encodeURIComponent(location.href)}&text=${text}`;
     }
     return `https://t.me/${handle}?text=${text}`;
+  }
+
+  function buildRsvpTarget(data, answerText) {
+    const channel = normalizeRsvpChannel(data);
+    if (channel === 'max') {
+      const url = safeExternalRsvpUrl(data.rsvpLink, ['max.ru']);
+      return { channel, url, meta: RSVP_META.max };
+    }
+    if (channel === 'vk') {
+      const url = safeExternalRsvpUrl(data.rsvpLink, ['vk.com', 'vk.me']);
+      return { channel, url, meta: RSVP_META.vk };
+    }
+    return { channel: 'tg', url: buildTgLink(data, answerText), meta: RSVP_META.tg };
   }
 
   function buildMapLink(data) {
@@ -411,8 +475,10 @@
 
   function renderInvite(container, data, isGuestMode) {
     const meta = OCCASIONS[data.occasion] || OCCASIONS.wedding;
-    const yesUrl = buildTgLink(data, 'Здравствуйте! С удовольствием приду');
-    const noUrl = buildTgLink(data, 'Здравствуйте! К сожалению, не смогу прийти');
+    const yesText = `Здравствуйте! По приглашению «${clampStr(data.title || 'Событие', 60)}»: с удовольствием приду!`;
+    const noText = `Здравствуйте! По приглашению «${clampStr(data.title || 'Событие', 60)}»: к сожалению, не смогу прийти.`;
+    const yesTarget = buildRsvpTarget(data, 'Здравствуйте! С удовольствием приду');
+    const noTarget = buildRsvpTarget(data, 'Здравствуйте! К сожалению, не смогу прийти');
     const mapLink = buildMapLink(data);
     const programItems = Array.isArray(data.program)
       ? data.program.filter((p) => (p.time || '').trim() || (p.text || '').trim())
@@ -474,14 +540,13 @@
       <p class="inv-util-status" data-ics-status="1" aria-live="polite"></p>
 
       <div class="inv-rsvp-group">
-        <a class="inv-btn" href="${escapeHtml(yesUrl)}" target="_blank" rel="noopener noreferrer">
-          Приду — ответить в Telegram
-        </a>
-        <a class="inv-btn inv-btn-outline" href="${escapeHtml(noUrl)}" target="_blank" rel="noopener noreferrer">
-          К сожалению, не смогу
-        </a>
+        ${yesTarget.url
+          ? `<a class="inv-btn" href="${escapeHtml(yesTarget.url)}" target="_blank" rel="noopener noreferrer" data-rsvp-yes="1">${escapeHtml(yesTarget.meta.yesLabel)}</a>
+             <a class="inv-btn inv-btn-outline" href="${escapeHtml(noTarget.url)}" target="_blank" rel="noopener noreferrer" data-rsvp-no="1">${escapeHtml(yesTarget.meta.noLabel)}</a>`
+          : `<button type="button" class="inv-btn" data-copy-reply="yes">${escapeHtml(yesTarget.meta.yesLabel)}</button>
+             <button type="button" class="inv-btn inv-btn-outline" data-copy-reply="no">${escapeHtml(yesTarget.meta.noLabel)}</button>`}
         <button type="button" class="inv-util-btn inv-copy-rsvp" data-copy-rsvp="1">
-          Скопировать ответ (для MAX / ВК / SMS)
+          Скопировать ответ для любого чата
         </button>
       </div>
       <p class="inv-util-status" data-rsvp-status="1" aria-live="polite"></p>
@@ -499,22 +564,37 @@
         downloadIcs(data, icsStatus);
       });
     }
-    const rsvpBtns = container.querySelectorAll('.inv-rsvp-group a');
-    if (rsvpBtns[0]) rsvpBtns[0].addEventListener('click', () => trackGoal('rsvp_yes'));
-    if (rsvpBtns[1]) rsvpBtns[1].addEventListener('click', () => trackGoal('rsvp_no'));
-    const copyRsvpBtn = container.querySelector('[data-copy-rsvp]');
+    const rsvpYesLink = container.querySelector('[data-rsvp-yes]');
+    const rsvpNoLink = container.querySelector('[data-rsvp-no]');
+    if (rsvpYesLink) rsvpYesLink.addEventListener('click', () => trackGoal('rsvp_yes'));
+    if (rsvpNoLink) rsvpNoLink.addEventListener('click', () => trackGoal('rsvp_no'));
     const rsvpStatus = container.querySelector('[data-rsvp-status]');
+    const copyReply = async (text, goal, msg) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        trackGoal(goal);
+        if (rsvpStatus) rsvpStatus.textContent = msg;
+      } catch {
+        if (rsvpStatus) rsvpStatus.textContent = text;
+      }
+    };
+    const yesCopyBtn = container.querySelector('[data-copy-reply="yes"]');
+    const noCopyBtn = container.querySelector('[data-copy-reply="no"]');
+    if (yesCopyBtn) {
+      yesCopyBtn.addEventListener('click', () =>
+        copyReply(yesText, 'rsvp_yes', `Ответ скопирован — вставьте его организатору в ${yesTarget.meta.name}.`)
+      );
+    }
+    if (noCopyBtn) {
+      noCopyBtn.addEventListener('click', () =>
+        copyReply(noText, 'rsvp_no', `Ответ скопирован — вставьте его организатору в ${yesTarget.meta.name}.`)
+      );
+    }
+    const copyRsvpBtn = container.querySelector('[data-copy-rsvp]');
     if (copyRsvpBtn) {
-      copyRsvpBtn.addEventListener('click', async () => {
-        const replyText = `Здравствуйте! По приглашению «${clampStr(data.title || 'Событие', 60)}»: с удовольствием приду!`;
-        try {
-          await navigator.clipboard.writeText(replyText);
-          trackGoal('rsvp_copy');
-          if (rsvpStatus) rsvpStatus.textContent = 'Текст ответа скопирован — вставьте в MAX, ВК или SMS.';
-        } catch {
-          if (rsvpStatus) rsvpStatus.textContent = replyText;
-        }
-      });
+      copyRsvpBtn.addEventListener('click', () =>
+        copyReply(yesText, 'rsvp_copy', 'Текст ответа скопирован — вставьте в MAX, ВК или SMS.')
+      );
     }
   }
 
@@ -550,6 +630,8 @@
         place: clampStr(parsed.place, 110),
         mapUrl: clampStr(parsed.mapUrl, 220),
         dress: clampStr(parsed.dress, 110),
+        rsvpChannel: VALID_RSVP_CHANNELS.includes(parsed.rsvpChannel) ? parsed.rsvpChannel : (parsed.tg ? 'tg' : 'max'),
+        rsvpLink: clampStr(parsed.rsvpLink || parsed.tg, 220),
         tg: clampStr(parsed.tg, 40),
         note: clampStr(parsed.note, 320),
         program: sanitizeProgram(parsed.program, 10)
@@ -572,6 +654,20 @@
     saveDraft();
   }
 
+  function syncRsvpControls() {
+    const ch = VALID_RSVP_CHANNELS.includes(state.rsvpChannel) ? state.rsvpChannel : 'max';
+    const info = RSVP_META[ch];
+    document.querySelectorAll('[data-rsvp-channel]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.rsvpChannel === ch);
+    });
+    const labelEl = $('in-rsvp-label');
+    const inputEl = $('in-rsvp-link');
+    const hintEl = $('in-rsvp-hint');
+    if (labelEl) labelEl.textContent = info.label;
+    if (inputEl) inputEl.placeholder = info.placeholder;
+    if (hintEl) hintEl.textContent = info.hint;
+  }
+
   function syncInputsFromState() {
     $('in-title').value = state.title;
     $('in-subtitle').value = state.subtitle;
@@ -580,8 +676,9 @@
     $('in-place').value = state.place;
     $('in-map').value = state.mapUrl;
     $('in-dress').value = state.dress;
-    $('in-tg').value = state.tg;
+    $('in-rsvp-link').value = state.rsvpLink || (state.rsvpChannel === 'tg' ? state.tg : '');
     $('in-note').value = state.note;
+    syncRsvpControls();
     document.querySelectorAll('[data-layout-choice]').forEach((b) => {
       b.classList.toggle('is-active', b.dataset.layoutChoice === state.layout);
     });
@@ -724,7 +821,7 @@
 
     openModal('Премиум-приглашение · 990 ₽', `
       ${lead}
-      <p><strong>Бесплатно:</strong> 3 базовые палитры, 2 макета, все 9 поводов, программа вечера, карта, календарь и ответы гостей в Telegram (с подписью «Создано в Повод»).</p>
+      <p><strong>Бесплатно:</strong> 3 базовые палитры, 2 макета, все 9 поводов, программа вечера, карта, календарь и ответы гостей в MAX, ВКонтакте или Telegram (с подписью «Создано в Повод»).</p>
       <p><strong>Премиум · 990 ₽ разово (без подписок, чек НПД):</strong></p>
       <p>• Без подписи сервиса внизу карточки.<br>
          • Все 7 палитр и 4 макета карточки.<br>
@@ -802,7 +899,7 @@
         <p>Настоящая оферта определяет условия использования сервиса <strong>«Повод»</strong> (<a href="https://povodonline.ru/" target="_blank" rel="noopener noreferrer">povodonline.ru</a>).</p>
         <p><strong>Исполнитель:</strong> плательщик налога на профессиональный доход (самозанятый) Гергерт Вадим Андреевич, ИНН 420551632828, email: <a href="mailto:Stimul-0911@yandex.ru">Stimul-0911@yandex.ru</a>.</p>
         <p><strong>Предмет оферты:</strong></p>
-        <p>• <strong>Бесплатный тариф:</strong> создание онлайн-приглашения (9 поводов, 3 базовые палитры, 2 макета, программа вечера, карта, календарь .ics и ответы гостей в Telegram) с подписью «Создано в Повод» и локальным превью фото.<br>
+        <p>• <strong>Бесплатный тариф:</strong> создание онлайн-приглашения (9 поводов, 3 базовые палитры, 2 макета, программа вечера, карта, календарь .ics и ответы гостей в MAX, ВКонтакте или Telegram) с подписью «Создано в Повод» и локальным превью фото.<br>
            • <strong>Премиум (разовая оплата 990 ₽):</strong> отключение подписи сервиса, доступ ко всем 7 палитрам и 4 макетам, сохранение фото-обложки по ссылке. Без подписок и автосписаний. После оплаты формируется чек НПД в «Мой налог».</p>
         <p><strong>Возврат и поддержка:</strong> по вопросам работы сервиса и возврата до оказания услуги пишите на <a href="mailto:Stimul-0911@yandex.ru">Stimul-0911@yandex.ru</a>.</p>
       `
@@ -812,7 +909,7 @@
       html: `
         <p>Оператор персональных данных сервиса <strong>«Повод»</strong>: Гергерт Вадим Андреевич, ИНН 420551632828, email: <a href="mailto:Stimul-0911@yandex.ru">Stimul-0911@yandex.ru</a>.</p>
         <p>В бесплатной версии данные приглашения кодируются прямо в ссылку (<code>#invite=...</code>) и черновик хранится локально в браузере (<code>localStorage</code>) — <strong>они не отправляются и не хранятся на сервере сервиса</strong>. Загруженное для превью фото обрабатывается локально в браузере.</p>
-        <p>Ответы гостей (RSVP) передаются напрямую организатору события в Telegram. Шрифты загружаются локально с сервера сайта без передачи IP-адресов зарубежным сервисам.</p>
+        <p>Ответы гостей (RSVP) передаются напрямую организатору события в выбранный мессенджер (MAX, ВКонтакте или Telegram). Шрифты загружаются локально с сервера сайта без передачи IP-адресов зарубежным сервисам.</p>
         <p>По вопросам обработки и удаления данных (152-ФЗ) обращайтесь на <a href="mailto:Stimul-0911@yandex.ru">Stimul-0911@yandex.ru</a>.</p>
       `
     }
@@ -858,6 +955,8 @@
             place: clampStr(parsed.place, 110),
             mapUrl: clampStr(parsed.mapUrl, 220),
             dress: clampStr(parsed.dress, 110),
+            rsvpChannel: VALID_RSVP_CHANNELS.includes(parsed.rsvpChannel) ? parsed.rsvpChannel : (parsed.tg ? 'tg' : 'max'),
+            rsvpLink: clampStr(parsed.rsvpLink || parsed.tg, 220),
             tg: clampStr(parsed.tg, 40),
             note: clampStr(parsed.note, 320),
             program: sanitizeProgram(parsed.program, 12)
@@ -970,6 +1069,14 @@
     updateBuilder();
   });
 
+  document.querySelectorAll('[data-rsvp-channel]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.rsvpChannel = btn.dataset.rsvpChannel;
+      syncRsvpControls();
+      updateBuilder();
+    });
+  });
+
   // Inputs
   [
     ['in-title', 'title'],
@@ -979,11 +1086,14 @@
     ['in-place', 'place'],
     ['in-map', 'mapUrl'],
     ['in-dress', 'dress'],
-    ['in-tg', 'tg'],
+    ['in-rsvp-link', 'rsvpLink'],
     ['in-note', 'note']
   ].forEach(([id, key]) => {
     $(id).addEventListener('input', () => {
       state[key] = $(id).value;
+      if (key === 'rsvpLink' && state.rsvpChannel === 'tg') {
+        state.tg = $(id).value;
+      }
       updateBuilder();
     });
   });
