@@ -136,7 +136,7 @@
   const DRAFT_KEY = 'povod_draft_v1';
   // Впишите номер счётчика Яндекс Метрики после создания (например, 12345678).
   // Значения в location.hash (#invite=...) намеренно не передаются в аналитику.
-  const METRIKA_ID = null;
+  const METRIKA_ID = 116731032;
   const WATERMARK_URL = './?utm_source=guest_watermark&utm_medium=invite_card&utm_campaign=viral';
   const PREMIUM_CONTACTS = {
     email: 'Stimul-0911@yandex.ru',
