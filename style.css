@@ -1572,6 +1572,30 @@ textarea:focus {
   color: var(--text-muted);
 }
 
+.prem-channels {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.prem-channels a {
+  text-decoration: none;
+  width: 100%;
+}
+
+.prem-channels.is-locked {
+  opacity: 0.45;
+}
+
+.prem-channels.is-locked a {
+  cursor: not-allowed;
+}
+
+.modal-copy-req {
+  margin-top: 8px;
+}
+
 /* SEO Landing Pages */
 .landing-main {
   padding-top: 32px;

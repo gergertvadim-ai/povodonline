@@ -138,6 +138,12 @@
   // Значения в location.hash (#invite=...) намеренно не передаются в аналитику.
   const METRIKA_ID = null;
   const WATERMARK_URL = './?utm_source=guest_watermark&utm_medium=invite_card&utm_campaign=viral';
+  const PREMIUM_CONTACTS = {
+    email: 'Stimul-0911@yandex.ru',
+    vk: 'https://vk.com/id708895869',
+    max: 'https://max.ru/u/f9LHodD0cOL-MdEigos0UPUjv89OoLxH_lYWLOTJKKaNnlVQ20DO6NxDIW8',
+    tg: 'https://t.me/GergertVadim'
+  };
 
   function trackGoal(goalName) {
     if (!METRIKA_ID || typeof window.ym !== 'function') return;
@@ -693,35 +699,64 @@
   function showPremiumModal(contextHeading) {
     trackGoal('click_premium');
     const lead = contextHeading ? `<p><strong>${escapeHtml(contextHeading)}.</strong></p>` : '';
+    const orderText = `Здравствуйте! Хочу оформить Премиум (990 ₽) на povodonline.ru для приглашения «${clampStr(state.title || 'Событие', 60)}».`;
+    const mailHref = `mailto:${PREMIUM_CONTACTS.email}?subject=${encodeURIComponent('Премиум-приглашение на Повод (990 ₽)')}&body=${encodeURIComponent(orderText)}`;
+    const tgHref = `${PREMIUM_CONTACTS.tg}?text=${encodeURIComponent(orderText)}`;
+
     openModal('Премиум-приглашение · 990 ₽', `
       ${lead}
       <p><strong>Бесплатно:</strong> 3 базовые палитры, 2 макета, все 9 поводов, программа вечера, карта, календарь и ответы гостей в Telegram (с подписью «Создано в Повод»).</p>
-      <p><strong>Премиум · 990 ₽ разово:</strong></p>
+      <p><strong>Премиум · 990 ₽ разово (без подписок, чек НПД):</strong></p>
       <p>• Без подписи сервиса внизу карточки.<br>
-         • 4 дополнительные палитры (Бордо, Пыльная роза, Лаванда, Глубокий синий) и 2 макета (Классическая арка, Открытка с рамкой).<br>
-         • Сохранение фото-обложки по ссылке для всех гостей.<br>
-         • Без подписок и автосписаний, чек НПД.</p>
+         • Все 7 палитр и 4 макета карточки.<br>
+         • Сохранение фото-обложки по ссылке для всех гостей.</p>
       <div class="consent-box">
         <label class="consent-label" for="prem-consent">
           <input type="checkbox" id="prem-consent">
           <span>Соглашаюсь с <button type="button" class="link-btn" data-open-legal="offer">Публичной офертой</button> и <button type="button" class="link-btn" data-open-legal="privacy">Политикой конфиденциальности</button></span>
         </label>
-        <button type="button" class="btn btn-bronze modal-pay-btn" id="prem-pay-btn" disabled>Перейти к оплате · 990 ₽</button>
-        <p class="modal-pay-note" id="prem-pay-note">Оплата через ЮKassa (авточек НПД) сейчас подключается.</p>
+        <p class="modal-pay-note" id="prem-pay-note">Поставьте галочку выше и выберите удобный способ для заявки — пришлём ссылку/QR СБП на 990 ₽ и чек «Мой налог».</p>
+        <div class="prem-channels is-locked" id="prem-channels" aria-disabled="true">
+          <a class="btn btn-bronze btn-sm" href="${escapeHtml(mailHref)}" data-prem-channel="email">Почта (email)</a>
+          <a class="btn btn-outline btn-sm" href="${escapeHtml(PREMIUM_CONTACTS.vk)}" target="_blank" rel="noopener noreferrer" data-prem-channel="vk">ВКонтакте</a>
+          <a class="btn btn-outline btn-sm" href="${escapeHtml(PREMIUM_CONTACTS.max)}" target="_blank" rel="noopener noreferrer" data-prem-channel="max">MAX</a>
+          <a class="btn btn-outline btn-sm" href="${escapeHtml(tgHref)}" target="_blank" rel="noopener noreferrer" data-prem-channel="tg">Telegram</a>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm btn-block modal-copy-req" id="prem-copy-req">Скопировать текст заявки</button>
       </div>
     `);
 
     const consentEl = $('prem-consent');
-    const payBtn = $('prem-pay-btn');
+    const channelsEl = $('prem-channels');
     const payNote = $('prem-pay-note');
-    if (consentEl && payBtn) {
+    const copyReqBtn = $('prem-copy-req');
+
+    if (consentEl && channelsEl) {
       consentEl.addEventListener('change', () => {
-        payBtn.disabled = !consentEl.checked;
+        const unlocked = consentEl.checked;
+        channelsEl.classList.toggle('is-locked', !unlocked);
+        channelsEl.setAttribute('aria-disabled', String(!unlocked));
       });
-      payBtn.addEventListener('click', () => {
-        if (!consentEl.checked) return;
-        trackGoal('click_premium_pay');
-        payNote.textContent = 'Согласие зафиксировано. Онлайн-оплата ЮKassa скоро откроется — пока доступна полная бесплатная версия.';
+      channelsEl.querySelectorAll('[data-prem-channel]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          if (!consentEl.checked) {
+            e.preventDefault();
+            payNote.textContent = 'Сначала отметьте согласие с офертой и политикой конфиденциальности.';
+            return;
+          }
+          trackGoal(`click_premium_${link.dataset.premChannel}`);
+        });
+      });
+    }
+    if (copyReqBtn) {
+      copyReqBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(orderText);
+          copyReqBtn.textContent = 'Текст скопирован — вставьте в чат!';
+          setTimeout(() => { copyReqBtn.textContent = 'Скопировать текст заявки'; }, 2000);
+        } catch {
+          payNote.textContent = orderText;
+        }
       });
     }
     $('modal-body').querySelectorAll('[data-open-legal]').forEach((btn) => {
