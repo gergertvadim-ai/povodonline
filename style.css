@@ -1578,28 +1578,46 @@ textarea:focus {
   color: var(--text-muted);
 }
 
-.prem-channels {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+.prem-steps {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
   margin-top: 12px;
 }
 
-.prem-channels a {
+.prem-steps a {
   text-decoration: none;
-  width: 100%;
 }
 
-.prem-channels.is-locked {
+.prem-step-title {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.prem-alt-channels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.prem-alt-channels a {
+  width: 100%;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.prem-steps.is-locked {
   opacity: 0.45;
 }
 
-.prem-channels.is-locked a {
+.prem-steps.is-locked a {
   cursor: not-allowed;
 }
 
 .modal-copy-req {
-  margin-top: 8px;
+  margin-top: 2px;
 }
 
 /* SEO Landing Pages */

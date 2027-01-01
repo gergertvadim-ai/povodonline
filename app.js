@@ -139,6 +139,7 @@
   const METRIKA_ID = 116731032;
   const WATERMARK_URL = './?utm_source=guest_watermark&utm_medium=invite_card&utm_campaign=viral';
   const PREMIUM_CONTACTS = {
+    sbpPay: 'https://www.sberbank.ru/ru/choise_bank?requisiteNumber=79235367075&bankCode=100000000111',
     email: 'Stimul-0911@yandex.ru',
     vk: 'https://vk.com/id708895869',
     max: 'https://max.ru/u/f9LHodD0cOL-MdEigos0UPUjv89OoLxH_lYWLOTJKKaNnlVQ20DO6NxDIW8',
@@ -733,14 +734,19 @@
           <input type="checkbox" id="prem-consent">
           <span>Соглашаюсь с <button type="button" class="link-btn" data-open-legal="offer">Публичной офертой</button> и <button type="button" class="link-btn" data-open-legal="privacy">Политикой конфиденциальности</button></span>
         </label>
-        <p class="modal-pay-note" id="prem-pay-note">Поставьте галочку выше и выберите удобный способ для заявки — пришлём ссылку/QR СБП на 990 ₽ и чек «Мой налог».</p>
-        <div class="prem-channels is-locked" id="prem-channels" aria-disabled="true">
-          <a class="btn btn-bronze btn-sm" href="${escapeHtml(mailHref)}" data-prem-channel="email">Почта (email)</a>
-          <a class="btn btn-outline btn-sm" href="${escapeHtml(PREMIUM_CONTACTS.vk)}" target="_blank" rel="noopener noreferrer" data-prem-channel="vk">ВКонтакте</a>
-          <a class="btn btn-outline btn-sm" href="${escapeHtml(PREMIUM_CONTACTS.max)}" target="_blank" rel="noopener noreferrer" data-prem-channel="max">MAX</a>
-          <a class="btn btn-outline btn-sm" href="${escapeHtml(tgHref)}" target="_blank" rel="noopener noreferrer" data-prem-channel="tg">Telegram</a>
+        <div class="prem-steps is-locked" id="prem-channels" aria-disabled="true">
+          <p class="prem-step-title">Шаг 1. Оплатите 990 ₽ по СБП (Сбербанк)</p>
+          <a class="btn btn-bronze btn-block" href="${escapeHtml(PREMIUM_CONTACTS.sbpPay)}" target="_blank" rel="noopener noreferrer" data-prem-channel="sbp_pay">Оплатить 990 ₽ по СБП</a>
+          <p class="prem-step-title">Шаг 2. Пришлите скрин оплаты — удобнее в MAX:</p>
+          <a class="btn btn-primary btn-block" href="${escapeHtml(PREMIUM_CONTACTS.max)}" target="_blank" rel="noopener noreferrer" data-prem-channel="max">Написать в MAX (быстрый ответ)</a>
+          <div class="prem-alt-channels">
+            <a class="btn btn-outline btn-sm" href="${escapeHtml(mailHref)}" data-prem-channel="email">Почта</a>
+            <a class="btn btn-outline btn-sm" href="${escapeHtml(PREMIUM_CONTACTS.vk)}" target="_blank" rel="noopener noreferrer" data-prem-channel="vk">ВКонтакте</a>
+            <a class="btn btn-outline btn-sm" href="${escapeHtml(tgHref)}" target="_blank" rel="noopener noreferrer" data-prem-channel="tg">Telegram</a>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm btn-block modal-copy-req" id="prem-copy-req">Скопировать текст заявки</button>
         </div>
-        <button type="button" class="btn btn-ghost btn-sm btn-block modal-copy-req" id="prem-copy-req">Скопировать текст заявки</button>
+        <p class="modal-pay-note" id="prem-pay-note">Поставьте галочку выше, чтобы открыть оплату по СБП. После оплаты вышлем чек «Мой налог» и готовую премиум-ссылку.</p>
       </div>
     `);
 
