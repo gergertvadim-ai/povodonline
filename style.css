@@ -1590,18 +1590,6 @@ textarea:focus {
   color: var(--text);
 }
 
-.prem-alt-channels {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-
-.prem-alt-channels a {
-  width: 100%;
-  padding-left: 6px;
-  padding-right: 6px;
-}
-
 .prem-steps.is-locked {
   opacity: 0.45;
 }

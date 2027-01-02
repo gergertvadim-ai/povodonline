@@ -185,10 +185,7 @@
   const WATERMARK_URL = './?utm_source=guest_watermark&utm_medium=invite_card&utm_campaign=viral';
   const PREMIUM_CONTACTS = {
     sbpPay: 'https://www.sberbank.ru/ru/choise_bank?requisiteNumber=79235367075&bankCode=100000000111',
-    email: 'Stimul-0911@yandex.ru',
-    vk: 'https://vk.com/id708895869',
-    max: 'https://max.ru/u/f9LHodD0cOL-MdEigos0UPUjv89OoLxH_lYWLOTJKKaNnlVQ20DO6NxDIW8',
-    tg: 'https://t.me/GergertVadim'
+    email: 'Stimul-0911@yandex.ru'
   };
 
   function trackGoal(goalName) {
@@ -849,9 +846,8 @@
     const price = getCurrentPrice(state.occasion);
     const occasionMeta = OCCASIONS[state.occasion] || OCCASIONS.wedding;
     const lead = contextHeading ? `<p><strong>${escapeHtml(contextHeading)}.</strong></p>` : '';
-    const orderText = `Здравствуйте! Хочу оформить Премиум (${price} ₽, «${occasionMeta.label}») на povodonline.ru для приглашения «${clampStr(state.title || 'Событие', 60)}».`;
+    const orderText = `Здравствуйте! Оплатил(а) Премиум (${price} ₽, «${occasionMeta.label}») на povodonline.ru для приглашения «${clampStr(state.title || 'Событие', 60)}».`;
     const mailHref = `mailto:${PREMIUM_CONTACTS.email}?subject=${encodeURIComponent(`Премиум-приглашение на Повод (${price} ₽)`)}&body=${encodeURIComponent(orderText)}`;
-    const tgHref = `${PREMIUM_CONTACTS.tg}?text=${encodeURIComponent(orderText)}`;
 
     openModal(`Премиум-приглашение · ${price} ₽`, `
       ${lead}
@@ -868,16 +864,11 @@
         <div class="prem-steps is-locked" id="prem-channels" aria-disabled="true">
           <p class="prem-step-title">Шаг 1. Оплатите ${price} ₽ по СБП (Сбербанк)</p>
           <a class="btn btn-bronze btn-block" href="${escapeHtml(PREMIUM_CONTACTS.sbpPay)}" target="_blank" rel="noopener noreferrer" data-prem-channel="sbp_pay">Оплатить ${price} ₽ по СБП</a>
-          <p class="prem-step-title">Шаг 2. Пришлите скрин оплаты — удобнее в MAX:</p>
-          <a class="btn btn-primary btn-block" href="${escapeHtml(PREMIUM_CONTACTS.max)}" target="_blank" rel="noopener noreferrer" data-prem-channel="max">Написать в MAX (быстрый ответ)</a>
-          <div class="prem-alt-channels">
-            <a class="btn btn-outline btn-sm" href="${escapeHtml(mailHref)}" data-prem-channel="email">Почта</a>
-            <a class="btn btn-outline btn-sm" href="${escapeHtml(PREMIUM_CONTACTS.vk)}" target="_blank" rel="noopener noreferrer" data-prem-channel="vk">ВКонтакте</a>
-            <a class="btn btn-outline btn-sm" href="${escapeHtml(tgHref)}" target="_blank" rel="noopener noreferrer" data-prem-channel="tg">Telegram</a>
-          </div>
-          <button type="button" class="btn btn-ghost btn-sm btn-block modal-copy-req" id="prem-copy-req">Скопировать текст заявки</button>
+          <p class="prem-step-title">Шаг 2. Пришлите чек/скрин оплаты на почту:</p>
+          <a class="btn btn-primary btn-block" href="${escapeHtml(mailHref)}" data-prem-channel="email">Отправить на ${escapeHtml(PREMIUM_CONTACTS.email)}</a>
+          <button type="button" class="btn btn-ghost btn-sm btn-block modal-copy-req" id="prem-copy-req">Скопировать текст письма</button>
         </div>
-        <p class="modal-pay-note" id="prem-pay-note">Поставьте галочку выше, чтобы открыть оплату по СБП. После оплаты вышлем чек «Мой налог» и готовую премиум-ссылку.</p>
+        <p class="modal-pay-note" id="prem-pay-note">Поставьте галочку выше, чтобы открыть оплату по СБП. После оплаты вышлем чек «Мой налог» и готовую премиум-ссылку в ответ на письмо.</p>
       </div>
     `);
 
@@ -907,8 +898,8 @@
       copyReqBtn.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(orderText);
-          copyReqBtn.textContent = 'Текст скопирован — вставьте в чат!';
-          setTimeout(() => { copyReqBtn.textContent = 'Скопировать текст заявки'; }, 2000);
+          copyReqBtn.textContent = 'Текст скопирован — вставьте в письмо!';
+          setTimeout(() => { copyReqBtn.textContent = 'Скопировать текст письма'; }, 2000);
         } catch {
           payNote.textContent = orderText;
         }
