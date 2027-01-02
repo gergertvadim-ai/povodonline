@@ -10,6 +10,7 @@
       dress: 'Пастельные оттенки и удобная обувь',
       note: 'Сбор гостей за 30 минут до церемонии. Подтвердите участие заранее — нам важно спланировать посадку и ужин.',
       programTitle: 'Программа дня',
+      price: 490,
       program: [
         { time: '16:00', text: 'Сбор гостей и приветственный фуршет' },
         { time: '16:40', text: 'Церемония и поздравления' },
@@ -24,6 +25,7 @@
       dress: 'Cocktail · вечерний стиль',
       note: 'Ждём вас на тёплый ужин, живую музыку и любимые истории. Лучший подарок — ваше присутствие и настроение.',
       programTitle: 'Программа вечера',
+      price: 490,
       program: [
         { time: '18:00', text: 'Встреча гостей и аперитив' },
         { time: '18:30', text: 'Ужин и тосты' },
@@ -38,6 +40,7 @@
       dress: 'Smart casual — главное, чтобы было удобно',
       note: 'Начинаем с аперитива, дальше — ужин, музыка и торт. Напишите в Telegram, будете ли вы — забронируем место.',
       programTitle: 'План вечера',
+      price: 199,
       program: [
         { time: '19:00', text: 'Сбор и коктейли' },
         { time: '20:00', text: 'Ужин и музыка' }
@@ -51,6 +54,7 @@
       dress: 'Праздничный образ, фотозона будет',
       note: 'Сбор у входа в зал за 20 минут до начала. В программе: вручение, банкет, танцы и сюрпризы для всех.',
       programTitle: 'Программа вечера',
+      price: 490,
       program: [
         { time: '17:00', text: 'Фотозона и сбор гостей' },
         { time: '17:30', text: 'Торжественная часть' },
@@ -65,6 +69,7 @@
       dress: 'Белый, айвори или шампань',
       note: 'Никаких секретов — только коктейли, смех и классные фото. Пожалуйста, подтвердите участие до конца недели.',
       programTitle: 'План вечера',
+      price: 199,
       program: [
         { time: '19:00', text: 'Встреча и фотосессия' },
         { time: '20:30', text: 'Ужин и коктейли' }
@@ -78,6 +83,7 @@
       dress: 'Вечерний или smart casual',
       note: 'В программе: приветственный фуршет, награждение команды, ужин и DJ. Отметьте участие для списка гостей.',
       programTitle: 'Программа вечера',
+      price: 490,
       program: [
         { time: '18:00', text: 'Welcome-фуршет' },
         { time: '19:00', text: 'Итоги года и награждение' },
@@ -92,6 +98,7 @@
       dress: 'Светлые, мягкие оттенки',
       note: 'Будем рады видеть вас на тёплой семейной встрече и чаепитии. Подтвердите, пожалуйста, сколько вас будет.',
       programTitle: 'Программа дня',
+      price: 490,
       program: [
         { time: '13:00', text: 'Торжественная встреча' },
         { time: '14:30', text: 'Семейный обед и торт' }
@@ -105,6 +112,7 @@
       dress: 'Тёплые природные тона',
       note: 'Хотим отметить этот вечер за одним столом с теми, кто был рядом все эти годы. Ответьте в Telegram до пятницы.',
       programTitle: 'Программа дня',
+      price: 490,
       program: [
         { time: '17:30', text: 'Сбор гостей' },
         { time: '18:00', text: 'Праздничный ужин' }
@@ -118,6 +126,7 @@
       dress: 'Без официоза — приходите как удобно',
       note: 'Готовим вкусный ужин и настолки. Предупредите, если есть аллергии или особые пожелания по напиткам.',
       programTitle: 'План встречи',
+      price: 199,
       program: [
         { time: '18:00', text: 'Экскурсия по квартире и ужин' },
         { time: '20:00', text: 'Настольные игры и чай' }
@@ -652,9 +661,19 @@
     }
   }
 
+  function getCurrentPrice(occasionKey) {
+    const item = OCCASIONS[occasionKey];
+    return item && typeof item.price === 'number' ? item.price : 490;
+  }
+
   function updateBuilder() {
     document.body.dataset.theme = state.theme;
     const themeObj = THEMES.find((t) => t.id === state.theme) || THEMES[0];
+    const price = getCurrentPrice(state.occasion);
+    const headerPriceEl = $('premium-header-price');
+    const cardPriceEl = $('premium-card-price');
+    if (headerPriceEl) headerPriceEl.textContent = `${price} ₽`;
+    if (cardPriceEl) cardPriceEl.textContent = `${price} ₽`;
     $('active-theme-label').textContent = themeObj.label;
     $('mobile-theme-pill').textContent = themeObj.label;
     renderInvite($('preview-invite'), state, false);
@@ -827,15 +846,17 @@
 
   function showPremiumModal(contextHeading) {
     trackGoal('click_premium');
+    const price = getCurrentPrice(state.occasion);
+    const occasionMeta = OCCASIONS[state.occasion] || OCCASIONS.wedding;
     const lead = contextHeading ? `<p><strong>${escapeHtml(contextHeading)}.</strong></p>` : '';
-    const orderText = `Здравствуйте! Хочу оформить Премиум (990 ₽) на povodonline.ru для приглашения «${clampStr(state.title || 'Событие', 60)}».`;
-    const mailHref = `mailto:${PREMIUM_CONTACTS.email}?subject=${encodeURIComponent('Премиум-приглашение на Повод (990 ₽)')}&body=${encodeURIComponent(orderText)}`;
+    const orderText = `Здравствуйте! Хочу оформить Премиум (${price} ₽, «${occasionMeta.label}») на povodonline.ru для приглашения «${clampStr(state.title || 'Событие', 60)}».`;
+    const mailHref = `mailto:${PREMIUM_CONTACTS.email}?subject=${encodeURIComponent(`Премиум-приглашение на Повод (${price} ₽)`)}&body=${encodeURIComponent(orderText)}`;
     const tgHref = `${PREMIUM_CONTACTS.tg}?text=${encodeURIComponent(orderText)}`;
 
-    openModal('Премиум-приглашение · 990 ₽', `
+    openModal(`Премиум-приглашение · ${price} ₽`, `
       ${lead}
       <p><strong>Бесплатно:</strong> 3 базовые палитры, 2 макета, все 9 поводов, программа события, карта, календарь и ответы гостей в MAX, ВКонтакте или Telegram (с подписью «Создано в Повод»).</p>
-      <p><strong>Премиум · 990 ₽ разово (без подписок, чек НПД):</strong></p>
+      <p><strong>Премиум · ${price} ₽ разово для повода «${escapeHtml(occasionMeta.label)}»</strong> (199 ₽ — камерные, 490 ₽ — крупные, без подписок, чек НПД):</p>
       <p>• Без подписи сервиса внизу карточки.<br>
          • Все 7 палитр и 4 макета карточки.<br>
          • Сохранение фото-обложки по ссылке для всех гостей.</p>
@@ -845,8 +866,8 @@
           <span>Соглашаюсь с <button type="button" class="link-btn" data-open-legal="offer">Публичной офертой</button> и <button type="button" class="link-btn" data-open-legal="privacy">Политикой конфиденциальности</button></span>
         </label>
         <div class="prem-steps is-locked" id="prem-channels" aria-disabled="true">
-          <p class="prem-step-title">Шаг 1. Оплатите 990 ₽ по СБП (Сбербанк)</p>
-          <a class="btn btn-bronze btn-block" href="${escapeHtml(PREMIUM_CONTACTS.sbpPay)}" target="_blank" rel="noopener noreferrer" data-prem-channel="sbp_pay">Оплатить 990 ₽ по СБП</a>
+          <p class="prem-step-title">Шаг 1. Оплатите ${price} ₽ по СБП (Сбербанк)</p>
+          <a class="btn btn-bronze btn-block" href="${escapeHtml(PREMIUM_CONTACTS.sbpPay)}" target="_blank" rel="noopener noreferrer" data-prem-channel="sbp_pay">Оплатить ${price} ₽ по СБП</a>
           <p class="prem-step-title">Шаг 2. Пришлите скрин оплаты — удобнее в MAX:</p>
           <a class="btn btn-primary btn-block" href="${escapeHtml(PREMIUM_CONTACTS.max)}" target="_blank" rel="noopener noreferrer" data-prem-channel="max">Написать в MAX (быстрый ответ)</a>
           <div class="prem-alt-channels">
@@ -913,7 +934,7 @@
         <p><strong>Исполнитель:</strong> плательщик налога на профессиональный доход (самозанятый) Гергерт Вадим Андреевич, ИНН 420551632828, email: <a href="mailto:Stimul-0911@yandex.ru">Stimul-0911@yandex.ru</a>.</p>
         <p><strong>Предмет оферты:</strong></p>
         <p>• <strong>Бесплатный тариф:</strong> создание онлайн-приглашения (9 поводов, 3 базовые палитры, 2 макета, программа события, карта, календарь .ics и ответы гостей в MAX, ВКонтакте или Telegram) с подписью «Создано в Повод» и локальным превью фото.<br>
-           • <strong>Премиум (разовая оплата 990 ₽):</strong> отключение подписи сервиса, доступ ко всем 7 палитрам и 4 макетам, сохранение фото-обложки по ссылке. Без подписок и автосписаний. После оплаты формируется чек НПД в «Мой налог».</p>
+           • <strong>Премиум (разовая оплата за одно событие):</strong> <strong>199 ₽</strong> для камерных событий (день рождения, девичник, крестины, новоселье) и <strong>490 ₽</strong> для крупных событий (свадьба, юбилей, выпускной, корпоратив, годовщина). Включает отключение подписи сервиса, доступ ко всем 7 палитрам и 4 макетам и сохранение фото-обложки по ссылке. Без подписок и автосписаний. После оплаты формируется чек НПД в «Мой налог».</p>
         <p><strong>Возврат и поддержка:</strong> по вопросам работы сервиса и возврата до оказания услуги пишите на <a href="mailto:Stimul-0911@yandex.ru">Stimul-0911@yandex.ru</a>.</p>
       `
     },
