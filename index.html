@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Повод — конструктор онлайн-приглашений бесплатно | Ответы в MAX и ВК</title>
+  <title>Повод — онлайн-приглашения бесплатно с ответами гостей</title>
   <meta name="description" content="Бесплатный конструктор журнальных онлайн-приглашений на свадьбу, юбилей, день рождения и корпоратив. Тайминг, карта, календарь и ответы гостей в MAX, ВКонтакте или Telegram.">
   <link rel="canonical" href="https://povodonline.ru/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -14,7 +14,7 @@
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="Повод">
   <meta property="og:title" content="Вас пригласили! Откройте онлайн-приглашение">
-  <meta property="og:description" content="Посмотрите дату, программу вечера, карту и подтвердите участие в MAX, ВКонтакте или Telegram. Создано в сервисе Повод.">
+  <meta property="og:description" content="Посмотрите дату, программу события, карту и подтвердите участие в MAX, ВКонтакте или Telegram. Создано в сервисе Повод.">
   <meta property="og:url" content="https://povodonline.ru/">
   <meta property="og:image" content="https://povodonline.ru/og-invite.jpg">
   <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
   <meta property="og:image:alt" content="Онлайн-приглашение в сервисе Повод">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Вас пригласили! Откройте онлайн-приглашение">
-  <meta name="twitter:description" content="Дата, программа вечера, карта и быстрый ответ в MAX, ВК или Telegram.">
+  <meta name="twitter:description" content="Дата, программа события, карта и быстрый ответ в MAX, ВК или Telegram.">
   <meta name="twitter:image" content="https://povodonline.ru/og-invite.jpg">
 
   <script type="application/ld+json">
@@ -34,7 +34,7 @@
     "applicationCategory": "LifestyleApplication",
     "operatingSystem": "All",
     "inLanguage": "ru",
-    "description": "Конструктор журнальных онлайн-приглашений на свадьбу, юбилей, день рождения и корпоратив с программой вечера, картой, календарём и ответами гостей в MAX, ВКонтакте и Telegram.",
+    "description": "Конструктор журнальных онлайн-приглашений на свадьбу, юбилей, день рождения и корпоратив с программой события, картой, календарём и ответами гостей в MAX, ВКонтакте и Telegram.",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -52,7 +52,7 @@
         "name": "Можно ли создать онлайн-приглашение бесплатно?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Да: доступны 3 бумажные палитры, 2 макета, программа вечера, карта, календарь .ics и ответы гостей в MAX, ВКонтакте или Telegram без регистрации. В бесплатной версии внизу карточки отображается подпись «Создано в Повод»."
+          "text": "Да: доступны 3 бумажные палитры, 2 макета, программа события, карта, календарь .ics и ответы гостей в MAX, ВКонтакте или Telegram без регистрации. В бесплатной версии внизу карточки отображается подпись «Создано в Повод»."
         }
       },
       {
@@ -68,7 +68,7 @@
         "name": "Где хранятся данные приглашения?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Все настройки, текст и программа вечера упаковываются прямо в ссылку (#invite=...), а черновик сохраняется локально в вашем браузере без отдельной базы данных."
+          "text": "Все настройки, текст и тайминг события упаковываются прямо в ссылку (#invite=...), а черновик сохраняется локально в вашем браузере без отдельной базы данных."
         }
       },
       {
@@ -266,8 +266,13 @@
           </div>
 
           <div class="field">
+            <label for="in-program-title">Заголовок программы</label>
+            <input id="in-program-title" type="text" maxlength="40" placeholder="Например: Программа дня или План встречи">
+          </div>
+
+          <div class="field">
             <div class="label-row">
-              <span class="label">Программа вечера (тайминг)</span>
+              <span class="label">Пункты тайминга</span>
               <button type="button" class="link-btn btn-inline" id="btn-add-program">+ Добавить пункт</button>
             </div>
             <div class="program-editor" id="program-editor"></div>
@@ -310,7 +315,7 @@
 
         <div class="card share-card">
           <h3>Ссылка для гостей</h3>
-          <p class="muted">Все настройки и программа вечера упакованы в ссылку — сервер не нужен.</p>
+          <p class="muted">Все настройки и программа события упакованы в ссылку — сервер не нужен.</p>
           <div class="share-row">
             <input id="share-url" type="text" readonly aria-label="Готовая ссылка">
             <button type="button" class="btn btn-primary" id="btn-copy">Копировать</button>
@@ -352,7 +357,7 @@
         <div class="faq-list">
           <details>
             <summary>Можно ли создать онлайн-приглашение бесплатно?</summary>
-            <p>Да: доступны 3 бумажные палитры, 2 макета, программа вечера, карта, календарь .ics и ответы гостей в MAX, ВКонтакте или Telegram без регистрации. В бесплатной версии внизу карточки отображается подпись «Создано в Повод».</p>
+            <p>Да: доступны 3 бумажные палитры, 2 макета, программа события, карта, календарь .ics и ответы гостей в MAX, ВКонтакте или Telegram без регистрации. В бесплатной версии внизу карточки отображается подпись «Создано в Повод».</p>
           </details>
           <details>
             <summary>Нужно ли гостям регистрироваться или скачивать приложение?</summary>
@@ -360,7 +365,7 @@
           </details>
           <details>
             <summary>Где хранятся данные приглашения?</summary>
-            <p>Все настройки, текст и программа вечера упаковываются прямо в ссылку (<code>#invite=...</code>), а черновик сохраняется локально в вашем браузере без отдельной базы данных.</p>
+            <p>Все настройки, текст и тайминг события упаковываются прямо в ссылку (<code>#invite=...</code>), а черновик сохраняется локально в вашем браузере без отдельной базы данных.</p>
           </details>
           <details>
             <summary>Что даёт Премиум за 990 ₽?</summary>

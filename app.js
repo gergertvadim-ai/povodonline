@@ -9,6 +9,7 @@
       subtitle: 'Будем счастливы разделить этот день с вами',
       dress: 'Пастельные оттенки и удобная обувь',
       note: 'Сбор гостей за 30 минут до церемонии. Подтвердите участие заранее — нам важно спланировать посадку и ужин.',
+      programTitle: 'Программа дня',
       program: [
         { time: '16:00', text: 'Сбор гостей и приветственный фуршет' },
         { time: '16:40', text: 'Церемония и поздравления' },
@@ -22,6 +23,7 @@
       subtitle: 'Время собирать самых близких и поднимать бокалы',
       dress: 'Cocktail · вечерний стиль',
       note: 'Ждём вас на тёплый ужин, живую музыку и любимые истории. Лучший подарок — ваше присутствие и настроение.',
+      programTitle: 'Программа вечера',
       program: [
         { time: '18:00', text: 'Встреча гостей и аперитив' },
         { time: '18:30', text: 'Ужин и тосты' },
@@ -35,6 +37,7 @@
       subtitle: 'Небольшая вечеринка в отличной компании',
       dress: 'Smart casual — главное, чтобы было удобно',
       note: 'Начинаем с аперитива, дальше — ужин, музыка и торт. Напишите в Telegram, будете ли вы — забронируем место.',
+      programTitle: 'План вечера',
       program: [
         { time: '19:00', text: 'Сбор и коктейли' },
         { time: '20:00', text: 'Ужин и музыка' }
@@ -47,6 +50,7 @@
       subtitle: 'Провожаем школьные годы красиво и с драйвом',
       dress: 'Праздничный образ, фотозона будет',
       note: 'Сбор у входа в зал за 20 минут до начала. В программе: вручение, банкет, танцы и сюрпризы для всех.',
+      programTitle: 'Программа вечера',
       program: [
         { time: '17:00', text: 'Фотозона и сбор гостей' },
         { time: '17:30', text: 'Торжественная часть' },
@@ -60,6 +64,7 @@
       subtitle: 'Последний громкий вечер перед свадьбой',
       dress: 'Белый, айвори или шампань',
       note: 'Никаких секретов — только коктейли, смех и классные фото. Пожалуйста, подтвердите участие до конца недели.',
+      programTitle: 'План вечера',
       program: [
         { time: '19:00', text: 'Встреча и фотосессия' },
         { time: '20:30', text: 'Ужин и коктейли' }
@@ -72,6 +77,7 @@
       subtitle: 'Подводим итоги года и просто хорошо отдыхаем',
       dress: 'Вечерний или smart casual',
       note: 'В программе: приветственный фуршет, награждение команды, ужин и DJ. Отметьте участие для списка гостей.',
+      programTitle: 'Программа вечера',
       program: [
         { time: '18:00', text: 'Welcome-фуршет' },
         { time: '19:00', text: 'Итоги года и награждение' },
@@ -85,6 +91,7 @@
       subtitle: 'Приглашаем разделить самый нежный день нашей семьи',
       dress: 'Светлые, мягкие оттенки',
       note: 'Будем рады видеть вас на тёплой семейной встрече и чаепитии. Подтвердите, пожалуйста, сколько вас будет.',
+      programTitle: 'Программа дня',
       program: [
         { time: '13:00', text: 'Торжественная встреча' },
         { time: '14:30', text: 'Семейный обед и торт' }
@@ -97,6 +104,7 @@
       subtitle: 'Десять лет вместе — отличный повод собраться снова',
       dress: 'Тёплые природные тона',
       note: 'Хотим отметить этот вечер за одним столом с теми, кто был рядом все эти годы. Ответьте в Telegram до пятницы.',
+      programTitle: 'Программа дня',
       program: [
         { time: '17:30', text: 'Сбор гостей' },
         { time: '18:00', text: 'Праздничный ужин' }
@@ -109,6 +117,7 @@
       subtitle: 'Наконец-то переехали и зовём в гости!',
       dress: 'Без официоза — приходите как удобно',
       note: 'Готовим вкусный ужин и настолки. Предупредите, если есть аллергии или особые пожелания по напиткам.',
+      programTitle: 'План встречи',
       program: [
         { time: '18:00', text: 'Экскурсия по квартире и ужин' },
         { time: '20:00', text: 'Настольные игры и чай' }
@@ -215,6 +224,7 @@
     rsvpLink: '',
     tg: '',
     note: OCCASIONS.wedding.note,
+    programTitle: OCCASIONS.wedding.programTitle,
     program: OCCASIONS.wedding.program.map((p) => ({ ...p }))
   };
 
@@ -494,7 +504,7 @@
     const programHtml = programItems.length
       ? `
         <div class="inv-program">
-          <span class="inv-program-title">Программа вечера</span>
+          <span class="inv-program-title">${escapeHtml((data.programTitle || '').trim() || 'Программа события')}</span>
           ${programItems.map((p) => `
             <div class="inv-program-item">
               <b>${escapeHtml(p.time || '—')}</b>
@@ -634,6 +644,7 @@
         rsvpLink: clampStr(parsed.rsvpLink || parsed.tg, 220),
         tg: clampStr(parsed.tg, 40),
         note: clampStr(parsed.note, 320),
+        programTitle: clampStr(parsed.programTitle || (OCCASIONS[parsed.occasion] && OCCASIONS[parsed.occasion].programTitle) || 'Программа события', 40),
         program: sanitizeProgram(parsed.program, 10)
       };
     } catch {
@@ -678,6 +689,7 @@
     $('in-dress').value = state.dress;
     $('in-rsvp-link').value = state.rsvpLink || (state.rsvpChannel === 'tg' ? state.tg : '');
     $('in-note').value = state.note;
+    $('in-program-title').value = state.programTitle || '';
     syncRsvpControls();
     document.querySelectorAll('[data-layout-choice]').forEach((b) => {
       b.classList.toggle('is-active', b.dataset.layoutChoice === state.layout);
@@ -709,6 +721,7 @@
         state.subtitle = tpl.subtitle;
         state.dress = tpl.dress;
         state.note = tpl.note;
+        state.programTitle = tpl.programTitle || 'Программа события';
         state.program = tpl.program.map((p) => ({ ...p }));
         grid.querySelectorAll('.occ-chip').forEach((b) => b.classList.toggle('is-active', b === btn));
         $('occasion-hint').textContent = `Подставлена заготовка для «${tpl.label}» — любой текст можно поправить.`;
@@ -821,7 +834,7 @@
 
     openModal('Премиум-приглашение · 990 ₽', `
       ${lead}
-      <p><strong>Бесплатно:</strong> 3 базовые палитры, 2 макета, все 9 поводов, программа вечера, карта, календарь и ответы гостей в MAX, ВКонтакте или Telegram (с подписью «Создано в Повод»).</p>
+      <p><strong>Бесплатно:</strong> 3 базовые палитры, 2 макета, все 9 поводов, программа события, карта, календарь и ответы гостей в MAX, ВКонтакте или Telegram (с подписью «Создано в Повод»).</p>
       <p><strong>Премиум · 990 ₽ разово (без подписок, чек НПД):</strong></p>
       <p>• Без подписи сервиса внизу карточки.<br>
          • Все 7 палитр и 4 макета карточки.<br>
@@ -899,7 +912,7 @@
         <p>Настоящая оферта определяет условия использования сервиса <strong>«Повод»</strong> (<a href="https://povodonline.ru/" target="_blank" rel="noopener noreferrer">povodonline.ru</a>).</p>
         <p><strong>Исполнитель:</strong> плательщик налога на профессиональный доход (самозанятый) Гергерт Вадим Андреевич, ИНН 420551632828, email: <a href="mailto:Stimul-0911@yandex.ru">Stimul-0911@yandex.ru</a>.</p>
         <p><strong>Предмет оферты:</strong></p>
-        <p>• <strong>Бесплатный тариф:</strong> создание онлайн-приглашения (9 поводов, 3 базовые палитры, 2 макета, программа вечера, карта, календарь .ics и ответы гостей в MAX, ВКонтакте или Telegram) с подписью «Создано в Повод» и локальным превью фото.<br>
+        <p>• <strong>Бесплатный тариф:</strong> создание онлайн-приглашения (9 поводов, 3 базовые палитры, 2 макета, программа события, карта, календарь .ics и ответы гостей в MAX, ВКонтакте или Telegram) с подписью «Создано в Повод» и локальным превью фото.<br>
            • <strong>Премиум (разовая оплата 990 ₽):</strong> отключение подписи сервиса, доступ ко всем 7 палитрам и 4 макетам, сохранение фото-обложки по ссылке. Без подписок и автосписаний. После оплаты формируется чек НПД в «Мой налог».</p>
         <p><strong>Возврат и поддержка:</strong> по вопросам работы сервиса и возврата до оказания услуги пишите на <a href="mailto:Stimul-0911@yandex.ru">Stimul-0911@yandex.ru</a>.</p>
       `
@@ -909,7 +922,7 @@
       html: `
         <p>Оператор персональных данных сервиса <strong>«Повод»</strong>: Гергерт Вадим Андреевич, ИНН 420551632828, email: <a href="mailto:Stimul-0911@yandex.ru">Stimul-0911@yandex.ru</a>.</p>
         <p>В бесплатной версии данные приглашения кодируются прямо в ссылку (<code>#invite=...</code>) и черновик хранится локально в браузере (<code>localStorage</code>) — <strong>они не отправляются и не хранятся на сервере сервиса</strong>. Загруженное для превью фото обрабатывается локально в браузере.</p>
-        <p>Ответы гостей (RSVP) передаются напрямую организатору события в выбранный мессенджер (MAX, ВКонтакте или Telegram). Шрифты загружаются локально с сервера сайта без передачи IP-адресов зарубежным сервисам.</p>
+        <p>Ответы гостей передаются напрямую организатору события в выбранный мессенджер (MAX, ВКонтакте или Telegram). Шрифты загружаются локально с сервера сайта без передачи IP-адресов зарубежным сервисам.</p>
         <p>По вопросам обработки и удаления данных (152-ФЗ) обращайтесь на <a href="mailto:Stimul-0911@yandex.ru">Stimul-0911@yandex.ru</a>.</p>
       `
     }
@@ -959,6 +972,7 @@
             rsvpLink: clampStr(parsed.rsvpLink || parsed.tg, 220),
             tg: clampStr(parsed.tg, 40),
             note: clampStr(parsed.note, 320),
+            programTitle: clampStr(parsed.programTitle || (OCCASIONS[parsed.occasion] && OCCASIONS[parsed.occasion].programTitle) || 'Программа события', 40),
             program: sanitizeProgram(parsed.program, 12)
           };
           document.body.dataset.theme = guestData.theme;
@@ -1002,6 +1016,7 @@
     state.subtitle = tpl.subtitle;
     state.dress = tpl.dress;
     state.note = tpl.note;
+    state.programTitle = tpl.programTitle || 'Программа события';
     state.program = tpl.program.map((p) => ({ ...p }));
     $('occasion-hint').textContent = `Подставлена заготовка для «${tpl.label}» — любой текст можно поправить.`;
   }
@@ -1087,6 +1102,7 @@
     ['in-map', 'mapUrl'],
     ['in-dress', 'dress'],
     ['in-rsvp-link', 'rsvpLink'],
+    ['in-program-title', 'programTitle'],
     ['in-note', 'note']
   ].forEach(([id, key]) => {
     $(id).addEventListener('input', () => {
